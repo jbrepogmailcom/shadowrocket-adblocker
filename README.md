@@ -1,20 +1,21 @@
 # shadowrocket-adblocker
 
-Shadowrocket module for blocking common ad networks, trackers, analytics pixels,
-mobile attribution SDKs, phishing domains, malware hosts and suspicious ad
-redirects.
+Compact Shadowrocket module for blocking a curated set of common ad networks,
+trackers and mobile attribution endpoints.
 
 ## Current module
 
-`GlobalAds.sgmodule` is v2 and is designed for low battery impact:
+`GlobalAds.sgmodule` is **Lite v3** and is intentionally optimized for a small
+rule count and low Shadowrocket overhead:
 
+- 73 `DOMAIN-SUFFIX` blocking rules
 - no `[MITM]`
 - no HTTPS decryption
-- no URL rewrite rules that require inspected HTTPS paths
-- only `DOMAIN`, `DOMAIN-SUFFIX`, `DOMAIN-KEYWORD` and limited `IP-CIDR`
-  blocking
-- generated from public DNS/hosts-style adblock, phishing and malware
-  blocklists, then kept domain-only for Shadowrocket
+- no scripts
+- no URL rewrites
+- no proxying
+- no bulk phishing/malware lists
+- no remote rule-set dependencies
 
 Raw import URL:
 
@@ -22,28 +23,24 @@ Raw import URL:
 https://raw.githubusercontent.com/jbrepogmailcom/shadowrocket-adblocker/main/GlobalAds.sgmodule
 ```
 
-## Trade-off
+## Design trade-off
 
-Without MITM, Shadowrocket cannot see encrypted URL paths inside HTTPS
-connections. This module therefore blocks known ad/tracker hosts instead of
-rewriting requests. It is more battery-friendly and privacy-preserving, but it
-cannot fully remove same-domain ads or YouTube in-stream ads served from core
-content hosts.
+The previous v2 module contained 50,000 rules. Lite v3 intentionally reduces
+that to a small high-confidence list to make battery testing meaningful and to
+reduce rule-engine/memory overhead.
 
-## Sources
+Coverage is therefore lower than a full DNS blocklist. It targets major ad and
+tracking platforms rather than trying to enumerate every advertising, phishing
+or malware hostname on the Internet.
 
-The generated module uses public blocklists as upstream sources:
+Without MITM, Shadowrocket cannot inspect encrypted HTTPS URL paths. The module
+therefore blocks by hostname only and cannot reliably remove same-domain ads or
+YouTube in-stream ads.
 
-- StevenBlack hosts
-- AdGuard DNS filter
-- HaGeZi Pro DNS
-- OISD Big
-- abuse.ch URLhaus hostfile
-- Phishing Army extended
-- HaGeZi Threat Intelligence Feeds medium
-- Phishing.Database active domains
+## Rebuild
 
-Run the generator to refresh the module:
+The list is deliberately static and auditable. Edit `BLOCKED_DOMAINS` in
+`tools/build_module.py`, then run:
 
 ```sh
 python3 tools/build_module.py
